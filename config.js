@@ -21,6 +21,16 @@ const CONFIG = {
   addressText: "C. 2 Ote. 145, 4814297 Labranza, Temuco, Región de La Araucanía, Chile",
 
   // ==============================
+  // VENTANA EMERGENTE (POP-UP)
+  // ==============================
+  promoPopup: {
+    active: true, // Cambia a false si quieres ocultar la ventana
+    image: "assets/img/popup-matriculas.jpg", // Nombre exacto de tu imagen
+    alt: "Afiche oficial Matrículas 2027 Escuela Monte Sión",
+    showOncePerSession: true // Si es true, solo se muestra 1 vez por visita
+  },
+
+  // ==============================
   // CONTACTO (Múltiples teléfonos)
   // ==============================
   phones: [

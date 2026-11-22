@@ -5,7 +5,8 @@
  * Módulos: init, loadConfig, icons, updateContactLinks,
  * renderLevels, renderSchedule, renderGallery,
  * initMobileMenu, initSmoothScroll, initFloatingButtons,
- * initGallery, initLightbox, initScrollAnimations, initSEO
+ * initGallery, initLightbox, initScrollAnimations, initSEO,
+ * initPromoPopup (Pop-up Matrículas)
  * ============================================================
  */
 
@@ -683,6 +684,65 @@
   }
 
   /* ------------------------------------------------------------
+   * initPromoPopup — Ventana emergente de matrículas
+   * ---------------------------------------------------------- */
+  function initPromoPopup(config) {
+    // Si no está activo en el config o no existe el HTML, no hace nada
+    if (!config.promoPopup || !config.promoPopup.active) return;
+
+    const modal = document.getElementById("promoModal");
+    if (!modal) return;
+
+    const image = document.getElementById("promoImage");
+    const closeBtns = modal.querySelectorAll("[data-close-promo]");
+    const body = document.body;
+
+    // Actualizar imagen y alt desde el config
+    if (image && config.promoPopup.image) {
+      image.src = config.promoPopup.image;
+      image.alt = config.promoPopup.alt;
+    }
+
+    // Manejo de sesión (para no molestar al usuario cada vez que recarga)
+    const sessionKey = "monteSionPromoShown";
+    if (config.promoPopup.showOncePerSession && sessionStorage.getItem(sessionKey)) {
+      return; // Ya se mostró en esta sesión
+    }
+
+    // Mostrar el pop-up después de 1.5 segundos
+    setTimeout(() => {
+      modal.classList.add("is-active");
+      modal.setAttribute("aria-hidden", "false");
+      body.classList.add("promo-open");
+
+      // Enfocar el botón de cerrar por accesibilidad
+      const closeBtn = modal.querySelector(".promo-modal__close");
+      if (closeBtn) closeBtn.focus();
+
+      if (config.promoPopup.showOncePerSession) {
+        sessionStorage.setItem(sessionKey, "true");
+      }
+    }, 1500);
+
+    // Función para cerrar
+    const closeModal = () => {
+      modal.classList.remove("is-active");
+      modal.setAttribute("aria-hidden", "true");
+      body.classList.remove("promo-open");
+    };
+
+    // Eventos para cerrar
+    closeBtns.forEach((btn) => btn.addEventListener("click", closeModal));
+
+    // Cerrar con la tecla Escape
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("is-active")) {
+        closeModal();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------
    * INIT — entry point
    * ---------------------------------------------------------- */
   function init() {
@@ -701,7 +761,7 @@
     renderGallery(config);
     renderTestimonials(config);
     renderPhones(config);
-    renderDocuments(config);  // <--- NUEVA FUNCIÓN AGREGADA
+    renderDocuments(config);
     applyBrand(config);
 
     initMobileMenu();
@@ -710,6 +770,9 @@
     initGallery();
     initLightbox(config);
     initScrollAnimations();
+    
+    // NUEVO: Iniciar Pop-up de Matrículas
+    initPromoPopup(config);
   }
 
   // Iniciar cuando el DOM esté listo
